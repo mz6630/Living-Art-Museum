@@ -2045,14 +2045,6 @@ const PR_DOOR = { x0:(PX(641) + PX(766)) / 2 - 1.0, x1:(PX(641) + PX(766)) / 2 +
 { const k = SEGS.findIndex(sg => sg[1] === LINK_Z && sg[3] === LINK_Z && sg[0] === ROOM_R.x0 && sg[2] === ROOM_L.x1);
   if (k >= 0) SEGS.splice(k, 1, [ROOM_R.x0, LINK_Z, PR_DOOR.x1, LINK_Z], [PR_DOOR.x0, LINK_Z, ROOM_L.x1, LINK_Z]); }
 SEGS.push([PR.x0, PR.z0, PR.x0, PR.z1], [PR.x0, PR.z1, PR.x1, PR.z1], [PR.x1, PR.z1, PR.x1, PR.z0]);
-/* the courtyard between the two wings, open to the sky, with Erlich's pool sunk in it — as at Kanazawa,
-   where the pool sits in an open court among the galleries. One door in from the hall's west wall. */
-const CY = { x0:ROOM_L.x1, x1:ROOM_R.x0, z0:PR.z1, z1:RM.z1 };
-const CY_DOOR = { z0:4.6, z1:6.6 };
-const inCY = (x, z) => x > CY.x0 && x < CY.x1 && z > CY.z0 && z < CY.z1;
-SEGS.push([CY.x0, PR.z1, PR.x0, PR.z1], [PR.x1, PR.z1, CY.x1, PR.z1], [CY.x0, RM.z1, CY.x1, RM.z1]);
-{ const k = SEGS.findIndex(sg => sg[0] === ROOM_R.x0 && sg[2] === ROOM_R.x0 && sg[1] === RM.z1 && sg[3] === LINK_Z);
-  if (k >= 0) SEGS.splice(k, 1, [ROOM_R.x0, RM.z1, ROOM_R.x0, CY_DOOR.z1], [ROOM_R.x0, CY_DOOR.z0, ROOM_R.x0, LINK_Z]); }
 const COLS_POS = [[202, 210], [202, 759], [569, 759], [1260, 210], [837, 519], [1260, 519], [837, 759], [1260, 759]]
   .map(([u, v]) => [PX(u), PZ(v)]);                             /* the columns, where the plan puts them */
 const LOBBY = { x:PX(1048), z:PZ(636) };                       /* an open floor now: nothing stands in it */
@@ -2100,7 +2092,7 @@ const MOODS = [
   { id:0, name:"gallery light", roof:true,  amb:0.34, gain:0.85, sky:null, tint:0,
     lights:[ {x:8.2,z:-6.6,r:5.2,fam:2}, {x:14.8,z:-9.6,r:5.8,fam:1}, {x:16.9,z:-3.75,r:5.2,fam:1}, {x:8.2,z:-2.4,r:3.6,fam:1},
              {x:LOBBY.x,z:LOBBY.z,r:6.5,fam:1}, {x:13.1,z:10.2,r:5.6,fam:2},
-             {x:-13,z:-10,r:5,fam:2}, {x:-17.6,z:-5.4,r:6.2,fam:2}, {x:-13.6,z:-2.2,r:4.8,fam:2}, {x:-13.6,z:2.6,r:4.2,fam:2}, {x:0.34,z:5.6,r:6.8,fam:1},
+             {x:-13,z:-10,r:5,fam:2}, {x:-17.6,z:-5.4,r:6.2,fam:2}, {x:-13.6,z:-2.2,r:4.8,fam:2}, {x:-13.6,z:2.6,r:4.2,fam:2},
              {x:-17.6,z:5.4,r:5.4,fam:2}, {x:-11,z:9.6,r:7.5,fam:2}, {x:-4,z:3,r:4.2,fam:1}, {x:0.3,z:-8.3,r:5.5,fam:1}, {x:PX(703),z:PZ(408),r:3.2,fam:2} ] },
   { id:1, name:"morning · after Seurat and Monet", roof:false, amb:0.58, gain:0.95, sky:"day", tint:14,
     lights:[ {x:-5,z:-7,r:6.2,fam:9}, {x:5.6,z:-16,r:5.4,fam:9}, {x:0,z:0,r:9,fam:1}, {x:0,z:-12,r:8,fam:14} ] },
@@ -2714,7 +2706,6 @@ function renderSpace(){
       const d = ((roomH - cam.y) / ((cy0 - r) / vScale));
       if (d <= 0 || d > 80) continue;
       const wx = cam.x + dx * d / inv, wz = cam.z + dz * d / inv;
-      if (inCY(wx, wz)){ drawSky(idx, (cy0 - r) / vScale, cam.yaw + camX, c, r, "day"); continue; }
       const coffer = (Math.abs(((wx % 3) + 3) % 3 - 1.5) < 0.16 || Math.abs(((wz % 3) + 3) % 3 - 1.5) < 0.16);
       const oculus = Math.hypot(wx - 12, wz + 5.4) < 3.4;
       let fam = coffer ? 22 : 23, b = (coffer ? 0.26 : 0.12) * (1 / (1 + d * 0.05));
@@ -2845,9 +2836,6 @@ function drawMinimap(){
   mmx.fillStyle = "rgba(255,255,255,.06)"; mmx.fill();
   mmx.strokeStyle = "rgba(255,255,255,.34)"; mmx.lineWidth = 2; mmx.stroke();
   mmx.fillStyle = "rgba(255,255,255,.06)"; mmx.fillRect(px(PR.x0), pz(PR.z0), (PR.x1 - PR.x0) * sc, (PR.z1 - PR.z0) * sc);      /* the Pulse Room */
-  mmx.fillStyle = "rgba(255,255,255,.04)"; mmx.fillRect(px(CY.x0), pz(CY.z0), (CY.x1 - CY.x0) * sc, (CY.z1 - CY.z0) * sc);      /* the courtyard */
-  mmx.strokeStyle = "rgba(255,255,255,.34)"; mmx.beginPath(); mmx.moveTo(px(CY.x0), pz(CY.z1)); mmx.lineTo(px(CY.x1), pz(CY.z1)); mmx.stroke();
-  mmx.clearRect(px(CY.x1) - 2, pz(CY_DOOR.z0), 4, (CY_DOOR.z1 - CY_DOOR.z0) * sc);                                               /* its door */
   mmx.strokeStyle = "rgba(255,255,255,.34)"; mmx.lineWidth = 2; mmx.beginPath(); mmx.moveTo(px(PR.x0), pz(PR.z0)); mmx.lineTo(px(PR.x0), pz(PR.z1)); mmx.lineTo(px(PR.x1), pz(PR.z1)); mmx.lineTo(px(PR.x1), pz(PR.z0)); mmx.stroke();
   mmx.fillStyle = "rgba(255,255,255,.34)";
   mmx.fillRect(px(DWALL.x0), pz(DWALL.z0) - 1.5, (DWALL.x1 - DWALL.x0) * sc, 3);          /* the display wall */
@@ -2900,9 +2888,7 @@ function step(dt){
   }
   /* nearest work */
   let best = null, bd = 5.2;
-  const inCourt = inCY(cam.x, cam.z);                       /* the courtyard keeps to itself: no label through its walls */
   for (const o of WORKS_3D){
-    if (inCY(o.x, o.z) !== inCourt) continue;
     const d = Math.hypot(cam.x - o.x, cam.z - o.z) - (o.reach || 0);
     if (d < bd){ bd = d; best = o; }
   }
@@ -2942,9 +2928,7 @@ function walkable(x, z){
   const inLink = x > ROOM_L.x0 + m && x < ROOM_R.x1 - m && z > RM.z0 + m && z < LINK_Z - m;
   const inPR = x > PR.x0 + m && x < PR.x1 - m && z > PR.z0 + m && z < PR.z1 - m;
   const inDoor = x > PR_DOOR.x0 + .4 && x < PR_DOOR.x1 - .4 && z > PR.z0 - m - .1 && z < PR.z0 + m + .1;
-  const inCourt = x > CY.x0 + m && x < CY.x1 - m && z > CY.z0 + m && z < CY.z1 - m;
-  const inCDoor = z > CY_DOOR.z0 + .4 && z < CY_DOOR.z1 - .4 && x > CY.x1 - m - .1 && x < CY.x1 + m + .1;
-  if (!(inL || inR || inLink || inPR || inDoor || inCourt || inCDoor)) return false;
+  if (!(inL || inR || inLink || inPR || inDoor)) return false;
   if (x < DWALL.x1 + m && z > DWALL.z0 - m && z < DWALL.z1 + m) return false;              /* the display wall */
   for (const [cx, cz] of COLS_POS) if (Math.hypot(x - cx, z - cz) < 1.25) return false;
   for (const o of WORKS_3D){                                                                /* plinths, the tank, the TV tower */
