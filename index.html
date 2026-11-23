@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="20261119074125";if(!/^https?:$/.test(location.protocol)||/claude/i.test(location.hostname))return;fetch("experiences/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.toString());}).catch(function(){});})();</script>
+<script>(function(){var V="20261123105221";if(!/^https?:$/.test(location.protocol)||/claude/i.test(location.hostname))return;fetch("experiences/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;var u=new URL(location.href);if(u.searchParams.get("v")===t)return;u.searchParams.set("v",t);location.replace(u.toString());}).catch(function(){});})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Living Art Museum — Open the app</title>
@@ -22515,11 +22515,13 @@ const HAIRC = [[.17, .13, .12], [.38, .24, .16], [.74, .54, .32], [.94, .8, .45]
 const TOPC = [[.58, .75, .8], [.96, .8, .32], [.96, .57, .52], [.67, .84, .62], [.8, .68, .92], [.97, .96, .93], [.37, .43, .56], [1, .64, .42]];
 const BOTC = [[.25, .3, .37], [.92, .9, .86], [.52, .66, .78], [.86, .72, .56], [.43, .57, .45], [.2, .2, .23]];
 const LOOK_KEYS = ["sk", "hs", "hc", "st", "tc", "bc", "ac", "fa"];
-const LOOK_N = { sk:SKIN.length, hs:10, hc:HAIRC.length, st:7, tc:TOPC.length, bc:BOTC.length, ac:9, fa:7 };
+const LOOK_N = { sk:SKIN.length, hs:10, hc:HAIRC.length, st:7, tc:TOPC.length, bc:BOTC.length, ac:9, fa:7, la:2 };
 const lookArr = (L) => LOOK_KEYS.map(k => L[k]);
-const lookFrom = (a) => { const L = {}; LOOK_KEYS.forEach((k, i) => { const v = Array.isArray(a) ? a[i] : 0; L[k] = Number.isInteger(v) && v >= 0 && v < LOOK_N[k] ? v : 0; }); return L; };
-const lookKey = (L) => lookArr(L).join(".");
-const randomLook = () => { const L = {}; LOOK_KEYS.forEach(k => L[k] = Math.floor(Math.random() * LOOK_N[k])); return L; };
+/* eyelashes ride along at k[9] (k[8] is the umbrella/raincoat design); missing means on, as everyone had them before */
+const lookFrom = (a) => { const L = {}; LOOK_KEYS.forEach((k, i) => { const v = Array.isArray(a) ? a[i] : 0; L[k] = Number.isInteger(v) && v >= 0 && v < LOOK_N[k] ? v : 0; });
+  L.la = Array.isArray(a) && a[9] === 0 ? 0 : 1; return L; };
+const lookKey = (L) => lookArr(L).join(".") + (L.la === 0 ? ".n" : "");
+const randomLook = () => { const L = {}; LOOK_KEYS.forEach(k => L[k] = Math.floor(Math.random() * LOOK_N[k])); L.la = Math.random() < .5 ? 1 : 0; return L; };
 const HEAD = 1.2, HR = [.395, .365, .37];
 const SHADE = (c, k) => c.map(v => v * k);
 const faceZ = (x, y) => HR[2] * Math.sqrt(Math.max(0, 1 - (x / HR[0]) ** 2 - ((y - HEAD) / HR[1]) ** 2));
@@ -22647,7 +22649,7 @@ function buildAvatar(L){
   B.ell([0, HEAD, 0], HR[0], HR[1], HR[2], sk, M, 48);
   for (const s of [-1, 1]){ B.ell([.385 * s, HEAD - .05, -.03], .055, .09, .072, sk, M, 18); B.ell([.418 * s, HEAD - .05, -.02], .024, .052, .04, SHADE(sk, .86), M, 12); }
   B.ell([0, HEAD - .088, faceZ(0, HEAD - .088) - .012], .03, .025, .028, mix3(sk, [1, .48, .38], .5), M, 14);   /* a little nose */
-  const ex = .15, ey = HEAD - .04, iris = IRIS[L.hc], lash = [.2, .12, .1];
+  const ex = .15, ey = HEAD - .04, iris = IRIS[L.hc], lash = [.2, .12, .1], LASH = L.la !== 0;   /* the little flicks at the corner are optional */
   const pupil = SHADE(iris, .32), mouthIn = [.45, .13, .15];
   /* seven ways to look: each draws one eye (s = which side) */
   const EYES = [
@@ -22656,7 +22658,7 @@ function buildAvatar(L){
       oval(x, ey, .067, .085, .008, white);
       oval(x - .006 * s, ey - .012, .053, .066, .012, iris); oval(x - .006 * s, ey - .016, .028, .036, .015, pupil);
       oval(x + .012 * s, ey + .02, .017, .02, .018, white); oval(x - .022 * s, ey - .04, .007, .007, .018, white);
-      stroke(x + .06 * s, ey + .056, x + .086 * s, ey + .074, .01, .005, lash); },
+      if (LASH){ stroke(x + .06 * s, ey + .056, x + .086 * s, ey + .074, .01, .005, lash);  } },
     (x, s) => {                                                                                                 /* calm: lids half down */
       const lid = ey + .024, cut = (r, cy) => Math.asin(clamp((lid - cy) / r, -1, 1));
       let t = cut(.085, ey); oval(x, ey, .067, .085, .008, white, 0, Math.PI - t, Math.PI * 2 + t);
@@ -22668,16 +22670,16 @@ function buildAvatar(L){
       oval(x, ey, .07, .088, .008, white);
       oval(x - .004 * s, ey - .008, .061, .076, .012, iris); oval(x - .004 * s, ey - .016, .036, .046, .015, pupil);
       oval(x + .017 * s, ey + .022, .024, .028, .018, white); oval(x - .021 * s, ey - .036, .011, .011, .018, white); oval(x + .026 * s, ey - .032, .006, .006, .018, white);
-      stroke(x + .062 * s, ey + .052, x + .092 * s, ey + .072, .01, .004, lash); stroke(x + .072 * s, ey + .03, x + .1 * s, ey + .04, .009, .004, lash); },
+      if (LASH){ stroke(x + .062 * s, ey + .052, x + .092 * s, ey + .072, .01, .004, lash); stroke(x + .072 * s, ey + .03, x + .1 * s, ey + .04, .009, .004, lash);  } },
     (x, s) => {                                                                                                 /* dot: small dark eyes and a flick of lash */
       oval(x, ey - .012, .031, .043, .008, lash); oval(x + .009 * s, ey + .006, .009, .011, .012, white);
-      stroke(x + .022 * s, ey + .028, x + .042 * s, ey + .046, .007, .004, lash); },
+      if (LASH){ stroke(x + .022 * s, ey + .028, x + .042 * s, ey + .046, .007, .004, lash);  } },
     (x, s) => { const r = .2 * s;                                                                              /* cat-eye: almond, lifted at the corner, a wing */
       oval(x, ey + .006, .084, .074, .004, lash, r, .2, Math.PI - .2);
       oval(x, ey, .074, .062, .008, white, r);
       oval(x - .008 * s, ey - .006, .044, .052, .012, iris); oval(x - .008 * s, ey - .01, .023, .03, .015, pupil);
       oval(x + .006 * s, ey + .016, .013, .015, .018, white);
-      stroke(x + .068 * s, ey + .03, x + .1 * s, ey + .056, .011, .004, lash); },
+      if (LASH){ stroke(x + .068 * s, ey + .03, x + .1 * s, ey + .056, .011, .004, lash);  } },
     (x, s) => {                                                                                                 /* dazed: wide white eyes, tiny pupils */
       oval(x, ey, .074, .082, .004, lash); oval(x, ey, .065, .073, .008, white);
       oval(x - .004 * s, ey - .004, .017, .021, .012, pupil); },
@@ -22686,7 +22688,7 @@ function buildAvatar(L){
       oval(x, ey, .071, .077, .008, white, r);
       oval(x - .004 * s, ey - .012, .05, .058, .012, iris); oval(x - .004 * s, ey - .016, .026, .032, .015, pupil);
       oval(x + .012 * s, ey + .012, .015, .017, .018, white);
-      stroke(x + .072 * s, ey + .006, x + .092 * s, ey - .014, .01, .004, lash); },
+      if (LASH){ stroke(x + .072 * s, ey + .006, x + .092 * s, ey - .014, .01, .004, lash);  } },
   ];
   /* the eyes and the mouth are made three ways each and swapped as they move: open, a blink, a smile;
      the mouth at rest, talking, laughing */
@@ -23212,7 +23214,7 @@ const NPCS = [];
 function makeNpcs(){ return;                                     /* only real visitors in the pool now */
   const quiet = [[0, 1, 0, 0, 6, 0, 0, 2], [2, 2, 1, 1, 2, 3, 1, 1], [1, 4, 3, 0, 0, 1, 2, 0], [3, 1, 0, 2, 6, 5, 0, 2], [1, 5, 2, 0, 3, 4, 4, 1],
                  [0, 3, 4, 1, 4, 1, 1, 0], [4, 1, 1, 0, 1, 0, 4, 1], [1, 2, 2, 3, 7, 2, 3, 0], [2, 0, 0, 2, 5, 3, 1, 2]];
-  quiet.forEach((k, i) => { const a = newAvatar(lookFrom(k)); a.npc = true; a.below = i >= 5; a.wait = rand(0, 3); a.id = "npc" + i;
+  quiet.forEach((k, i) => { const a = newAvatar(lookFrom(k.concat([0, i % 3 ? 0 : 1]))); a.npc = true; a.below = i >= 5; a.wait = rand(0, 3); a.id = "npc" + i;
     if (a.below){ a.x = rand(-PX + 1, PX - 1); a.z = rand(-PZ + .8, PZ - .8); a.y = FLOOR; } else { a.t = Math.random(); const p = ringAt(a.t); a.x = p[0]; a.z = p[1]; a.y = 0; a.dir = Math.random() < .5 ? 1 : -1; }
     a.tx = a.x; a.tz = a.z; NPCS.push(a); });
 }
@@ -23697,7 +23699,7 @@ function onPeerList(list){
 }
 function myState(){
   return { s:NET.srv, x:+me.x.toFixed(2), y:+me.y.toFixed(2), z:+me.z.toFixed(2), r:+wrap(me.r).toFixed(2), w:me.moving ? 1 : 0, e:me.pose ? (me.sit ? (me.bench ? "b:" : "s:") : "p:") + me.pose : me.sit ? (me.bench ? "bench" : "sit") : (me.emote || ""),
-    et:me.et, m:me.msg || "", mt:me.mt, n:me.name, k:lookArr(me.look).concat([me.gear | 0]), t:Date.now(), ...(FX.f && !FX.blocked && performance.now() - FX.at < 4000 ? { f:FX.f } : {}), ...(BALL.mine && !FX.blocked ? { b:BALL.mine } : {}), ...(me.dk && !FX.blocked ? { d:DRINKS[me.dk.k].c + me.dk.seq } : {}), ...(SEASON.stamp && !FX.blocked ? { q:SEA_C[SEASON.cur] + SEASON.stamp.toString(36) } : {}), ...(hOf() && !FX.blocked ? { h:hOf() } : {}), ...(SN.mine && SNB.includes(SN.mine) && !FX.blocked && !FX.noG ? { g:`${SN.mine.id}:${f2(SN.mine.x)}:${f2(SN.mine.z)}:${f2(SN.mine.r)}:${SN.held === SN.mine ? 1 : 0}` } : {}) };
+    et:me.et, m:me.msg || "", mt:me.mt, n:me.name, k:lookArr(me.look).concat([me.gear | 0, me.look.la === 0 ? 0 : 1]), t:Date.now(), ...(FX.f && !FX.blocked && performance.now() - FX.at < 4000 ? { f:FX.f } : {}), ...(BALL.mine && !FX.blocked ? { b:BALL.mine } : {}), ...(me.dk && !FX.blocked ? { d:DRINKS[me.dk.k].c + me.dk.seq } : {}), ...(SEASON.stamp && !FX.blocked ? { q:SEA_C[SEASON.cur] + SEASON.stamp.toString(36) } : {}), ...(hOf() && !FX.blocked ? { h:hOf() } : {}), ...(SN.mine && SNB.includes(SN.mine) && !FX.blocked && !FX.noG ? { g:`${SN.mine.id}:${f2(SN.mine.x)}:${f2(SN.mine.z)}:${f2(SN.mine.r)}:${SN.held === SN.mine ? 1 : 0}` } : {}) };
 }
 let lastSend = 0, lastSig = "";
 function maybeSend(){
@@ -23720,7 +23722,7 @@ async function enter(srv){
   making = false; closePops(); document.body.classList.remove("making"); document.body.classList.add("in");
   saveMe(); AUD.unlock(); AUD.start(); renderPill(); maybeSend(); wishInit();
 }
-function saveMe(){ try { localStorage.setItem(LKEY, JSON.stringify({ k:lookArr(me.look), n:me.name })); } catch (_){} }
+function saveMe(){ try { localStorage.setItem(LKEY, JSON.stringify({ k:lookArr(me.look).concat([0, me.look.la === 0 ? 0 : 1]), n:me.name })); } catch (_){} }
 window.addEventListener("pagehide", () => { if (NET.be && NET.srv){ NET.be.leave(); if (NET.be.bye) NET.be.bye(); }
   try { sessionStorage.setItem(ID_KEY, MY_ID); } catch (_){} });
 
@@ -23735,6 +23737,7 @@ const HINTS = {
 };
 const LOOK_UI = [
   { k:"fa", lab:{ en:"Face", ko:"표정" }, names:[{ en:"Round eyes", ko:"동글 눈" }, { en:"Calm", ko:"평온" }, { en:"Sparkly", ko:"초롱 눈" }, { en:"Dots", ko:"점 눈" }, { en:"Cat-eye", ko:"새침 눈" }, { en:"Dazed", ko:"멍한 눈" }, { en:"Gentle", ko:"순한 눈" }] },
+  { k:"la", lab:{ en:"Eyelashes", ko:"속눈썹" }, names:[{ en:"None", ko:"없음" }, { en:"On", ko:"있음" }] },
   { k:"sk", lab:{ en:"Skin", ko:"피부" }, cols:SKIN },
   { k:"hs", lab:{ en:"Hair", ko:"머리 모양" }, names:[{ en:"Swept up", ko:"업스타일" }, { en:"Short", ko:"짧은 머리" }, { en:"Bob", ko:"단발" }, { en:"Bun", ko:"똥머리" }, { en:"Long", ko:"긴 머리" }, { en:"Curly", ko:"곱슬" }, { en:"Plaits", ko:"땋은 양갈래" }, { en:"Bunches", ko:"양갈래" }, { en:"Spiky", ko:"삐죽 머리" }, { en:"Bald", ko:"대머리" }] },
   { k:"hc", lab:{ en:"Hair colour", ko:"머리 색" }, cols:HAIRC },
