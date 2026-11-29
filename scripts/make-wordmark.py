@@ -41,7 +41,7 @@ def run(face, s, x, y, size, track=0.0):
 def svg(w, h, body, title="Living Art Museum"):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" width="{w:.0f}" height="{h:.0f}" role="img" aria-label="{title}"><title>{title}</title>\n{body}\n</svg>\n'
 SB, LT, LI, MD = Face("InterDisplay-SemiBold.otf"), Face("InterDisplay-Light.otf"), Face("InterDisplay-LightItalic.otf"), Face("InterDisplay-Medium.otf")
-OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+OUT = sys.argv[1] if len(sys.argv) > 1 and __name__ == "__main__" else None
 def write(name, build):
     for suf, ink in [("", "#191b1f"), ("-white", "#ffffff")]:
         w, h, body = build(ink); open(f"{OUT}/{name}{suf}.svg", "w").write(svg(w, h, body))
@@ -62,5 +62,6 @@ def D_(ink):
     d1, w1 = run(MD, "LIVING ART", pad, 34, 34, 0.2); d2, w2 = run(MD, "MUSEUM", pad, 96, 34, 0.2)
     W = max(w1, w2); d2, w2 = run(MD, "MUSEUM", pad + (W - w2) / 2, 96, 34, 0.2); d1, _ = run(MD, "LIVING ART", pad + (W - w1) / 2, 34, 34, 0.2)
     return W + pad * 2, 106, f'<path fill="{ink}" d="{d1} {d2}"/><rect x="{pad + W / 2 - 18}" y="52" width="36" height="2" fill="{ink}"/>'
-for n, f in [("wordmark-a-oneline", A), ("wordmark-b-stacked", B), ("wordmark-c-italic", C), ("wordmark-d-caps", D_)]: write(n, f)
-print("ok")
+if OUT:
+  for n, f in [("wordmark-a-oneline", A), ("wordmark-b-stacked", B), ("wordmark-c-italic", C), ("wordmark-d-caps", D_)]: write(n, f)
+if OUT: print("ok")
